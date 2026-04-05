@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المساعد الذكي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2b2d42;
+            --success: #2ec4b6;
+            --danger: #e63946;
+            --warning: #ffb703;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+
+        [data-theme="dark"] {
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #e0e0e0;
+            --primary: #4cc9f0;
+            --shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 100px;
+        }
+
+        .en-font {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+        .school-pill {
+            display: inline-block;
+            color: white;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            font-weight: 800;
+            padding: 5px 20px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        #motivation {
+            color: #888;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* CONTROLS PANEL */
+        .controls-panel {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .filters-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .filters-row > * {
+            flex: 1;
+            min-width: 200px;
+        }
+        select, input {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: bold;
+            font-family: 'Tajawal', sans-serif;
+            background: var(--card-bg);
+            color: var(--text);
+            outline: none;
+        }
+        [data-theme="dark"] select, [data-theme="dark"] input {
+            border-color: #333;
+        }
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 15px;
+            text-align: center;
+        }
+        .stat-box {
+            flex: 1;
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        .stat-box span {
+            display: block;
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+        .stat-box:nth-child(2) span { color: var(--success); }
+        .stat-box:nth-child(3) span { color: var(--danger); }
+
+        .toggle-row {
+            text-align: center;
+        }
+        .theme-btn {
+            background: none;
+            border: 2px solid var(--primary);
+            color: var(--text);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* GRID */
+        #vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .section-separator {
+            grid-column: 1 / -1;
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 800;
+            border-bottom: 2px dashed var(--primary);
+            padding-bottom: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        /* CARD */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px 20px 20px 20px;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            cursor: default;
+        }
+        .card:active {
+            transform: scale(0.98);
+        }
+        .card.learned {
+            border-bottom-color: var(--success);
+        }
+        .card.mastered {
+            border-bottom-color: var(--danger);
+            background: linear-gradient(to bottom right, var(--card-bg), rgba(230, 57, 70, 0.05));
+        }
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #eee;
+            color: #555;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        [data-theme="dark"] .card-badge {
+            background: #333;
+            color: #ccc;
+        }
+        .en-word {
+            font-size: 1.3rem;
+            color: var(--primary);
+            font-weight: bold;
+            direction: ltr;
+            unicode-bidi: isolate;
+            cursor: pointer;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        .ar-word {
+            font-size: 1.0rem;
+            color: #666;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        [data-theme="dark"] .ar-word {
+            color: #aaa;
+        }
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: rgba(0,0,0,0.05);
+        }
+        .action-btn:hover {
+            transform: translateY(-3px);
+        }
+        .btn-speak { background: rgba(67, 97, 238, 0.1); }
+        .btn-learned { background: rgba(46, 196, 182, 0.1); }
+        .btn-mastered { background: rgba(230, 57, 70, 0.1); }
+        .card.learned .btn-learned { background: var(--success); color: white; }
+        .card.mastered .btn-mastered { background: var(--danger); color: white; }
+
+        /* FIXED PROGRESS */
+        .progress-bar-fixed {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .progress-label {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .progress-track {
+            flex: 1;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .progress-track { background: #333; }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            transition: width 0.5s ease;
+        }
+        .progress-pct {
+            font-weight: bold;
+            color: var(--primary);
+            min-width: 45px;
+        }
+
+        /* FLOATING QUIZ BTN */
+        .quiz-fab {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--warning);
+            color: #000;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            z-index: 1000;
+            border: none;
+        }
+        .quiz-fab:hover { transform: scale(1.1); }
+
+        /* MODAL */
+        #quiz-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .quiz-box {
+            background: var(--card-bg);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 650px;
+            padding: 20px;
+            animation: popIn 0.3s forwards;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        [data-theme="dark"] .quiz-header { border-color: #333; }
+        .score-badge { color: var(--warning); font-weight: 800; font-size: 1.2rem; }
+        .q-counter { background: var(--primary); color: white; padding: 2px 10px; border-radius: 10px; font-weight: bold; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--danger); cursor: pointer; }
+
+        .quiz-sub { text-align: center; color: var(--primary); font-weight: bold; margin-bottom: 5px; }
+        .quiz-q { text-align: center; font-size: 1.3rem; font-weight: bold; margin-bottom: 15px; direction: ltr; }
+        
+        #q-input {
+            width: 100%; text-align: center; font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .drop-zone {
+            min-height: 70px;
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px;
+            direction: ltr;
+            margin-bottom: 15px;
+        }
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            direction: ltr;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .word-tag {
+            background: var(--bg);
+            border: 1px solid #ccc;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+        }
+        .word-tag.placed { opacity: 0.4; pointer-events: none; }
+        .word-in-box {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .mcq-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .mcq-btn {
+            background: var(--bg);
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+            direction: ltr;
+        }
+        [data-theme="dark"] .mcq-btn { border-color: #444; }
+        .mcq-btn:hover { border-color: var(--primary); }
+        .mcq-container.locked { pointer-events: none; }
+        .mcq-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .mcq-btn.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+
+        .quiz-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-check, .btn-skip {
+            flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 1.1rem; cursor: pointer;
+        }
+        .btn-check { background: var(--success); color: white; }
+        .btn-skip { background: #eee; color: #888; }
+        [data-theme="dark"] .btn-skip { background: #333; color: #aaa; }
+
+        #quiz-feedback {
+            height: 30px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shake 0.4s;
+            border-color: var(--danger) !important;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>المساعد الذكي</h1>
+            <div class="school-pill">مدارس منارات النخبة</div>
+            <div id="motivation"></div>
+        </header>
+
+        <div class="controls-panel">
+            <div class="filters-row">
+                <select id="week-select" onchange="APP.render()"></select>
+                <select id="status-select" onchange="APP.render()">
+                    <option value="all">عرض الكل</option>
+                    <option value="new">🆕 كلمات جديدة</option>
+                    <option value="learned">✅ تم حفظها</option>
+                    <option value="mastered">⭐ تم إتقانها</option>
+                </select>
+                <input type="text" id="search-box" placeholder="ابحث عن كلمة..." oninput="APP.render()">
+            </div>
+            <div class="stats-row">
+                <div class="stat-box">كلمة <span id="count-total">0</span></div>
+                <div class="stat-box">حفظت <span id="count-learned">0</span></div>
+                <div class="stat-box">أتقنت <span id="count-mastered">0</span></div>
+            </div>
+            <div class="toggle-row">
+                <button class="theme-btn" onclick="APP.toggleTheme()">🌙 الوضع الليلي / النهاري ☀️</button>
+            </div>
+        </div>
+
+        <div id="vocab-grid"></div>
+    </div>
+
+    <div class="progress-bar-fixed">
+        <span class="progress-label">التقدم العام</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+
+    <button class="quiz-fab" onclick="QUIZ.start()">🎮</button>
+
+    <div id="quiz-modal">
+        <div class="quiz-box">
+            <div class="quiz-header">
+                <span class="score-badge">⭐ <span id="quiz-score">0</span></span>
+                <span class="q-counter" id="q-counter">1 / 10</span>
+                <button class="close-btn" onclick="QUIZ.close()">✕</button>
+            </div>
+            <div id="quiz-content"></div>
+            <div id="quiz-feedback"></div>
+            <div class="quiz-actions" id="quiz-actions">
+                <button class="btn-check" onclick="QUIZ.check()">تحقق ✅</button>
+                <button class="btn-skip" onclick="QUIZ.next()">تخطي ⏩</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+<script>
+// ==========================================
+// 1. DATA (مستخرجة من الملف المرفق بدقة)
+// ==========================================
+const RAW_VOCAB = [
+    { en: "Trips", ar: "الرحلات" },
+    { en: "Terminal", ar: "محطة" },
+    { en: "Platform", ar: "رصيف" },
+    { en: "Passport", ar: "جواز سفر" },
+    { en: "Subway", ar: "مترو الأنفاق" },
+    { en: "Train station.", ar: "محطة قطار" },
+    { en: "Subway station.", ar: "محطة مترو الأنفاق" },
+    { en: "Airport.", ar: "مطار" },
+    { en: "North.", ar: "شمال" },
+    { en: "South", ar: "جنوب" },
+    { en: "Museum.", ar: "متحف" },
+    { en: "Farm.", ar: "مزرعة" },
+    { en: "Planetarium.", ar: "القبة السماوية" },
+    { en: "Tour.", ar: "جولة سياحية" },
+    { en: "Traffic.", ar: "المرور" },
+    { en: "Add.", ar: "اجمع" },
+    { en: "Multiply.", ar: "اضرب" },
+    { en: "Divide.", ar: "اقسم" },
+    { en: "Subtract.", ar: "اطرح" },
+    { en: "Calculate.", ar: "احسب" },
+    { en: "Bracelet.", ar: "سوار" },
+    { en: "Necklace.", ar: "عقد" },
+    { en: "Ring.", ar: "خاتم" },
+    { en: "Earrings.", ar: "حلق - قرط" },
+    { en: "Tie.", ar: "رابطة عنق" },
+    { en: "Design.", ar: "تصميم" },
+    { en: "Jewelry.", ar: "مجوهرات" },
+    { en: "Costume.", ar: "زي" },
+    { en: "The weather.", ar: "الطقس" },
+    { en: "Recently.", ar: "مؤخراً" }
+];
+
+const RAW_SENTENCES = [
+    { en: "I have visited the beach", ar: "لقد زرت الشاطئ" },
+    { en: "He has called the taxi.", ar: "لقد طلب سيارة أجرة" },
+    { en: "Would you like to travel?", ar: "هل تحب السفر ؟" },
+    { en: "Yes, I would love to go to the beach.", ar: "أجل ؛ أحب الذهاب الى الشاطئ." },
+    { en: "What was your favorite field trip?", ar: "ما هي رحلتك الميدانية المفضلة؟" },
+    { en: "What field trips have you been on?", ar: "ما هي الرحلات الميدانية اللتي قمت بها ؟" },
+    { en: "You have just check in at the hotel.", ar: "لقد سجلت الوصول للتو في الفندق." },
+    { en: "You have been in the plane for two hours.", ar: "لقد كنت على متن الطائرة لمدة ساعتين" },
+    { en: "I have never worn a ring.", ar: "أنا لم ألبس خاتم أبداً" },
+    { en: "Do you like to follow fashion trends?", ar: "هل تفضل اتباع أحدث صيحات الموضة؟" },
+    { en: "How long have you worn those shoes?", ar: "كم من الوقت وأنت ترتدي هذه الأحذيه؟" },
+    { en: "I've worn them for two months.", ar: "لقد ارتديتها لمدة شهرين" }
+];
+
+// ==========================================
+// 2. TOOLS
+// ==========================================
+const TTS = {
+    speak: (text) => {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+};
+
+const SFX = {
+    play: (type) => {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(500, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1000, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            }
+        } catch (e) {}
+    }
+};
+
+const CONFETTI = {
+    fire: () => {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push({
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                vx: (Math.random() - 0.5) * 10,
+                vy: (Math.random() - 0.5) * 10,
+                color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                life: 100
+            });
+        }
+        
+        const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let alive = false;
+            for (let p of particles) {
+                if (p.life > 0) {
+                    alive = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.2;
+                    p.life--;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            if (alive) requestAnimationFrame(animate);
+            else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+        animate();
+    }
+};
+
+// ==========================================
+// 3. MAIN APP LOGIC
+// ==========================================
+const APP = {
+    data: [],
+    progress: {},
+    
+    init() {
+        const saved = localStorage.getItem('myProgress_Manarat');
+        if (saved) this.progress = JSON.parse(saved);
+        
+        this.distributeContent();
+        this.buildDictationSelector();
+        this.render();
+        this.updateStats();
+        this.updateMotivation();
+    },
+    
+    distributeContent() {
+        const GROUPS = 6;
+        
+        // توزيع الكلمات (30 كلمة / 6 = 5 كلمات لكل إملاء)
+        const vocabPerGroup = Math.ceil(RAW_VOCAB.length / GROUPS);
+        RAW_VOCAB.forEach((item, index) => {
+            this.data.push({
+                id: 'w_' + index,
+                type: 'word',
+                dictation: Math.floor(index / vocabPerGroup) + 1,
+                en: item.en,
+                ar: item.ar
+            });
+        });
+        
+        // توزيع الجمل (12 جملة / 6 = جملتان لكل إملاء)
+        const sentPerGroup = Math.ceil(RAW_SENTENCES.length / GROUPS);
+        RAW_SENTENCES.forEach((item, index) => {
+            this.data.push({
+                id: 's_' + index,
+                type: 'sentence',
+                dictation: Math.floor(index / sentPerGroup) + 1,
+                en: item.en,
+                ar: item.ar
+            });
+        });
+    },
+    
+    buildDictationSelector() {
+        const select = document.getElementById('week-select');
+        let html = `<option value="all">📋 كل الإملاءات</option>`;
+        for(let i = 1; i <= 6; i++) {
+            html += `<option value="${i}">إملاء رقم ${i}</option>`;
+        }
+        select.innerHTML = html;
+    },
+    
+    getStatus(id) {
+        return this.progress[id] || 'new';
+    },
+    
+    setStatus(id, status) {
+        this.progress[id] = status;
+        localStorage.setItem('myProgress_Manarat', JSON.stringify(this.progress));
+        this.render();
+        this.updateStats();
+        if (status === 'mastered') {
+            SFX.play('correct');
+            CONFETTI.fire();
+        }
+    },
+    
+    updateStats() {
+        let total = this.data.length;
+        let learned = 0;
+        let mastered = 0;
+        
+        this.data.forEach(item => {
+            const st = this.getStatus(item.id);
+            if (st === 'learned') learned++;
+            else if (st === 'mastered') mastered++;
+        });
+        
+        document.getElementById('count-total').innerText = total;
+        document.getElementById('count-learned').innerText = learned;
+        document.getElementById('count-mastered').innerText = mastered;
+        
+        const pct = total === 0 ? 0 : Math.round(((learned + mastered) / total) * 100);
+        document.getElementById('progress-fill').style.width = pct + '%';
+        document.getElementById('progress-pct').innerText = pct + '%';
+    },
+    
+    render() {
+        const dictVal = document.getElementById('week-select').value;
+        const statVal = document.getElementById('status-select').value;
+        const searchVal = document.getElementById('search-box').value.toLowerCase().trim();
+        
+        const grid = document.getElementById('vocab-grid');
+        grid.innerHTML = '';
+        
+        let filtered = this.data.filter(item => {
+            let mDict = dictVal === 'all' || item.dictation == dictVal;
+            let mStat = statVal === 'all' || this.getStatus(item.id) === statVal;
+            let mSearch = !searchVal || item.en.toLowerCase().includes(searchVal) || item.ar.includes(searchVal);
+            return mDict && mStat && mSearch;
+        });
+        
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: #888;">لا توجد بيانات لهذا الاختيار 🔍</div>';
+            return;
+        }
+        
+        const words = filtered.filter(i => i.type === 'word');
+        const sentences = filtered.filter(i => i.type === 'sentence');
+        
+        words.forEach(w => grid.appendChild(this.createCard(w)));
+        
+        if (sentences.length > 0) {
+            const sep = document.createElement('div');
+            sep.className = 'section-separator';
+            sep.innerText = '✨ جمل الإملاء (Sentences) ✨';
+            grid.appendChild(sep);
+            sentences.forEach(s => grid.appendChild(this.createCard(s)));
+        }
+    },
+    
+    createCard(item) {
+        const div = document.createElement('div');
+        const st = this.getStatus(item.id);
+        div.className = `card ${st}`;
+        
+        div.innerHTML = `
+            <div class="card-badge">إملاء ${item.dictation}</div>
+            <div class="en-word en-font" onclick="TTS.speak('${item.en.replace(/'/g, "\\'")}')">${item.en}</div>
+            <div class="ar-word">${item.ar}</div>
+            <div class="card-actions">
+                <button class="action-btn btn-speak" title="استمع" onclick="TTS.speak('${item.en.replace(/'/g, "\\'")}')">🔊</button>
+                <button class="action-btn btn-learned" title="تم الحفظ" onclick="APP.setStatus('${item.id}', 'learned')">✔</button>
+                <button class="action-btn btn-mastered" title="تم الإتقان" onclick="APP.setStatus('${item.id}', 'mastered')">⭐</button>
+            </div>
+        `;
+        return div;
+    },
+    
+    updateMotivation() {
+        const msgs = [
+            "الاستمرارية هي سر النجاح! Keep going! 🚀",
+            "كل كلمة جديدة هي خطوة للأمام! You can do it! 🌟",
+            "الممارسة تصنع الإتقان! Practice makes perfect! 💪",
+            "أنت في الطريق الصحيح! Great job! ✨"
+        ];
+        document.getElementById('motivation').innerText = msgs[Math.floor(Math.random() * msgs.length)];
+    },
+    
+    toggleTheme() {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    }
+};
+
+// ==========================================
+// 4. QUIZ LOGIC
+// ==========================================
+const QUIZ = {
+    questionsQueue: [],
+    currentIdx: 0,
+    score: 0,
+    currentQ: null,
+    
+    start() {
+        const dictVal = document.getElementById('week-select').value;
+        const sourceData = dictVal === 'all' ? APP.data : APP.data.filter(i => i.dictation == dictVal);
+        
+        const wordItems = sourceData.filter(i => i.type === 'word');
+        const sentenceItems = sourceData.filter(i => i.type === 'sentence');
+        
+        let poolA = wordItems.map(i => ({ type: 'write', data: i }));
+        this.shuffle(poolA);
+        
+        let poolB = sentenceItems.map(i => ({ type: 'order', data: i }));
+        this.shuffle(poolB);
+        
+        let poolC = sentenceItems.map(i => ({ type: Math.random() > 0.5 ? 'mcq_gap' : 'mcq_trans', data: i }));
+        if (poolC.length < 3) {
+            let extra = wordItems.map(i => ({ type: 'mcq_trans', data: i }));
+            poolC = poolC.concat(extra);
+        }
+        this.shuffle(poolC);
+        
+        const take5 = poolA.slice(0, 5);
+        const take2 = poolB.slice(0, 2);
+        const take3 = poolC.slice(0, 3);
+        
+        this.questionsQueue = [...take5, ...take2, ...take3];
+        
+        if (this.questionsQueue.length === 0) {
+            alert('لا توجد بيانات كافية. الرجاء اختيار إملاء محدد!');
+            return;
+        }
+        
+        this.currentIdx = 0;
+        this.score = 0;
+        document.getElementById('quiz-score').innerText = '0';
+        document.getElementById('quiz-modal').style.display = 'flex';
+        this.renderQuestion();
+    },
+    
+    shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    },
+    
+    renderQuestion() {
+        if (this.currentIdx >= this.questionsQueue.length) {
+            this.close();
+            const totalPossible = this.questionsQueue.length * 10;
+            alert(`انتهى الاختبار! 🏁\nنتيجتك: ${this.score} من ${totalPossible}\n(كل إجابة صحيحة = 10 نقاط)`);
+            CONFETTI.fire();
+            return;
+        }
+        
+        document.getElementById('q-counter').innerText = `${this.currentIdx + 1} / ${this.questionsQueue.length}`;
+        this.currentQ = this.questionsQueue[this.currentIdx];
+        const item = this.currentQ.data;
+        
+        const qContent = document.getElementById('quiz-content');
+        const feedback = document.getElementById('quiz-feedback');
+        const actions = document.getElementById('quiz-actions');
+        
+        feedback.innerHTML = '';
+        feedback.style.color = 'inherit';
+        actions.style.display = 'flex';
+        qContent.innerHTML = '';
+        
+        if (this.currentQ.type === 'write') {
+            qContent.innerHTML = `
+                <div class="quiz-sub">Write the word (اكتب الكلمة)</div>
+                <div class="quiz-q">${item.ar}</div>
+                <input type="text" id="q-input" class="en-font" dir="ltr" autocomplete="off">
+            `;
+            setTimeout(() => document.getElementById('q-input').focus(), 100);
+        }
+        else if (this.currentQ.type === 'order') {
+            let words = item.en.split(' ').filter(w => w.trim() !== '');
+            let shuffled = [...words];
+            this.shuffle(shuffled);
+            
+            let html = `
+                <div class="quiz-sub">Reorder the sentence (رتب الجملة)</div>
+                <div class="quiz-q">${item.ar}</div>
+                <div class="drop-zone" id="drop-zone"></div>
+                <div class="word-bank" id="word-bank">
+            `;
+            shuffled.forEach((w, idx) => {
+                html += `<div class="word-tag en-font" id="wt_${idx}" onclick="QUIZ.pickWord('${w}', 'wt_${idx}')">${w}</div>`;
+            });
+            html += `</div>`;
+            qContent.innerHTML = html;
+        }
+        else if (this.currentQ.type === 'mcq_gap') {
+            let words = item.en.split(' ').filter(w => w.trim() !== '');
+            let targetIdx = words.findIndex(w => w.length > 3);
+            if (targetIdx === -1) targetIdx = 0;
+            const correctAns = words[targetIdx];
+            words[targetIdx] = "_______";
+            const sentenceWithGap = words.join(' ');
+            
+            let wrongs = APP.data.filter(i => i.en !== item.en).map(i => i.en.split(' ')[0]).filter(w => w && w.length > 2);
+            this.shuffle(wrongs);
+            let opts = [correctAns, wrongs[0] || 'apple', wrongs[1] || 'car'];
+            this.shuffle(opts);
+            
+            let html = `
+                <div class="quiz-sub">Fill in the missing word</div>
+                <div class="quiz-q en-font">${sentenceWithGap}</div>
+                <div class="mcq-container" id="mcq-box">
+            `;
+            opts.forEach(opt => {
+                html += `<button class="mcq-btn en-font" onclick="QUIZ.checkMCQ(this, '${opt.replace(/'/g, "\\'")}', '${correctAns.replace(/'/g, "\\'")}')">${opt}</button>`;
+            });
+            html += `</div>`;
+            qContent.innerHTML = html;
+            actions.style.display = 'none';
+        }
+        else if (this.currentQ.type === 'mcq_trans') {
+            let wrongs = APP.data.filter(i => i.id !== item.id).map(i => i.en);
+            this.shuffle(wrongs);
+            let opts = [item.en, wrongs[0] || 'Wrong A', wrongs[1] || 'Wrong B'];
+            this.shuffle(opts);
+            
+            let html = `
+                <div class="quiz-sub">Choose the correct translation</div>
+                <div class="quiz-q">${item.ar}</div>
+                <div class="mcq-container" id="mcq-box">
+            `;
+            opts.forEach(opt => {
+                html += `<button class="mcq-btn en-font" onclick="QUIZ.checkMCQ(this, '${opt.replace(/'/g, "\\'")}', '${item.en.replace(/'/g, "\\'")}')">${opt}</button>`;
+            });
+            html += `</div>`;
+            qContent.innerHTML = html;
+            actions.style.display = 'none';
+        }
+    },
+    
+    pickWord(word, id) {
+        const bankTag = document.getElementById(id);
+        if (bankTag.classList.contains('placed')) return;
+        
+        bankTag.classList.add('placed');
+        TTS.speak(word);
+        
+        const dropZone = document.getElementById('drop-zone');
+        const boxWord = document.createElement('div');
+        boxWord.className = 'word-in-box en-font';
+        boxWord.innerText = word;
+        boxWord.onclick = () => {
+            dropZone.removeChild(boxWord);
+            bankTag.classList.remove('placed');
+        };
+        dropZone.appendChild(boxWord);
+    },
+    
+    // تم تحسين دالة المقارنة لتتجاهل علامة الاستفهام العربية (؟) والمسافات الزائدة
+    smartCompare(input, target) {
+        const clean = str => str.toLowerCase().replace(/[.,!?؛،؟]/g, '').replace(/\s+/g, ' ').trim();
+        return clean(input) === clean(target);
+    },
+    
+    check() {
+        if (this.currentQ.type === 'write') {
+            const val = document.getElementById('q-input').value;
+            const isCorrect = this.smartCompare(val, this.currentQ.data.en);
+            this.finalizeAnswer(isCorrect, this.currentQ.data.en);
+        } else if (this.currentQ.type === 'order') {
+            const dropZone = document.getElementById('drop-zone');
+            const words = Array.from(dropZone.children).map(c => c.innerText);
+            const val = words.join(' ');
+            const isCorrect = this.smartCompare(val, this.currentQ.data.en);
+            this.finalizeAnswer(isCorrect, this.currentQ.data.en);
+        }
+    },
+    
+    checkMCQ(btn, selected, correct) {
+        document.getElementById('mcq-box').classList.add('locked');
+        const isCorrect = this.smartCompare(selected, correct);
+        
+        if (isCorrect) {
+            btn.classList.add('correct');
+        } else {
+            btn.classList.add('wrong');
+            Array.from(document.querySelectorAll('.mcq-btn')).forEach(b => {
+                if (this.smartCompare(b.innerText, correct)) b.classList.add('correct');
+            });
+        }
+        
+        this.finalizeAnswer(isCorrect, correct, 1500, true);
+    },
+    
+    finalizeAnswer(isCorrect, speechText, delay = 1000, isMCQ = false) {
+        const feedback = document.getElementById('quiz-feedback');
+        
+        if (isCorrect) {
+            feedback.innerText = "أحسنت! إجابة صحيحة 🎉";
+            feedback.style.color = "var(--success)";
+            this.score += 10;
+            document.getElementById('quiz-score').innerText = this.score;
+            SFX.play('correct');
+            TTS.speak(speechText);
+        } else {
+            feedback.innerText = "حاول مرة أخرى ❌";
+            feedback.style.color = "var(--danger)";
+            SFX.play('wrong');
+            
+            const targetAnim = this.currentQ.type === 'write' ? document.getElementById('q-input') : document.getElementById('drop-zone');
+            if (targetAnim && !isMCQ) {
+                targetAnim.classList.remove('shake');
+                void targetAnim.offsetWidth; 
+                targetAnim.classList.add('shake');
+            }
+        }
+        
+        setTimeout(() => {
+            if (isCorrect) this.next();
+            else {
+                if (!isMCQ) {
+                    const targetAnim = this.currentQ.type === 'write' ? document.getElementById('q-input') : document.getElementById('drop-zone');
+                    if (targetAnim) targetAnim.classList.remove('shake');
+                } else {
+                    this.next(); 
+                }
+            }
+        }, delay);
+    },
+    
+    next() {
+        this.currentIdx++;
+        this.renderQuestion();
+    },
+    
+    close() {
+        document.getElementById('quiz-modal').style.display = 'none';
+    }
+};
+
+window.onload = () => APP.init();
+
+</script>
+</body>
+</html>
